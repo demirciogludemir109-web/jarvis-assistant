@@ -50,6 +50,117 @@ function reply(text) {
     speak(text);
 }
 
+function calculate(original) {
+    let expression = original.toLocaleLowerCase("tr-TR");
+
+    expression = expression
+        .replace(/jarvis/g, "")
+        .replace(/kaç eder/g, "")
+        .replace(/kaç/g, "")
+        .replace(/hesapla/g, "")
+        .replace(/nedir/g, "")
+        .replace(/sonuç/g, "")
+        .replace(/hesap makinesi/g, "")
+        .replace(/çarpı/g, "*")
+        .replace(/çarp/g, "*")
+        .replace(/kere/g, "*")
+        .replace(/bölü/g, "/")
+        .replace(/artı/g, "+")
+        .replace(/eksi/g, "-")
+        .replace(/virgül/g, ".")
+        .replace(/,/g, ".")
+        .replace(/\s+/g, "");
+
+    if (!/^[0-9.+*/-]+$/.test(expression)) {
+        return null;
+    }
+
+    if (!/[+*/-]/.test(expression.slice(1))) {
+        return null;
+    }
+
+    const parts = expression.match(
+        /(?:\d+(?:\.\d*)?|\.\d+)|[+\-*/]/g
+    );
+
+    if (!parts || parts.join("") !== expression) {
+        return null;
+    }
+
+    let index = 0;
+
+    function number() {
+        const value = Number(parts[index++]);
+        if (!Number.isFinite(value)) {
+            throw new Error("Geçersiz sayı");
+        }
+        return value;
+    }
+
+    function factor() {
+        if (parts[index] === "-") {
+            index++;
+            return -factor();
+        }
+        if (parts[index] === "+") {
+            index++;
+            return factor();
+        }
+        return number();
+    }
+
+    function term() {
+        let value = factor();
+
+        while (parts[index] === "*" || parts[index] === "/") {
+            const operator = parts[index++];
+            const next = factor();
+
+            if (operator === "*") {
+                value *= next;
+            } else {
+                if (next === 0) {
+                    throw new Error("Sıfıra bölünemez");
+                }
+                value /= next;
+            }
+        }
+
+        return value;
+    }
+
+    function expressionValue() {
+        let value = term();
+
+        while (parts[index] === "+" || parts[index] === "-") {
+            const operator = parts[index++];
+            const next = term();
+
+            if (operator === "+") {
+                value += next;
+            } else {
+                value -= next;
+            }
+        }
+
+        return value;
+    }
+
+    try {
+        const result = expressionValue();
+
+        if (index !== parts.length || !Number.isFinite(result)) {
+            return null;
+        }
+
+        return result;
+    } catch (error) {
+        return error.message === "Sıfıra bölünemez"
+            ? "Sıfıra bölme işlemi yapılamaz efendim."
+            : null;
+    }
+}
+
 function sendMessage() {
     const original = input.value.trim();
     const command = original.toLocaleLowerCase("tr-TR");
@@ -103,6 +214,21 @@ function sendMessage() {
             "https://www.google.com/search?q=Ankara+hava+durumu",
             "_blank"
         );
+    }
+    else if (
+        /çarp|çarpı|kere|bölü|artı|eksi|kaç|hesapla/.test(command)
+    ) {
+        const result = calculate(original);
+
+        if (typeof result === "number") {
+            reply("İşlemin sonucu " +
+                result.toLocaleString("tr-TR") +
+                " efendim.");
+        } else if (typeof result === "string") {
+            reply(result);
+        } else {
+            reply("İşlemi anlayamadım efendim. Tekrar söyler misiniz?");
+        }
     }
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel dijital asistanınızım.");
@@ -161,4 +287,4 @@ function startVoice() {
     }
 }
 
-console.log("JARVIS yeni sürüm başlatıldı.");
+console.log("JARVIS gelişmiş sürüm başlatıldı.");
