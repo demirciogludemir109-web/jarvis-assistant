@@ -69,8 +69,10 @@ function sendMessage() {
     else if (command.includes("tarih")) {
         reply("Bugünün tarihi " +
             new Date().toLocaleDateString("tr-TR"));
-    }else if (command.includes("chatgpt")) {
+    else if (command.includes("chatgpt")) {
     reply("ChatGPT açılıyor efendim.");
+    window.open("https://chatgpt.com", "_blank");
+}
     window.open("https://chatgpt.com", "_blank");
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel dijital asistanınızım.");
