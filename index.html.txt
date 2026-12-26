@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>J.A.R.V.I.S</h1>
+    <p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+    <div class="core" id="jarvisCore">
+        <div class="core-inner"></div>
+    </div>
+
+    <h2>İyi akşamlar, efendim.</h2>
+    <p>Size nasıl yardımcı olabilirim?</p>
+
+    <div class="chat">
+        <div id="messages">JARVIS çevrimiçi. Sistem hazır.</div>
+        <input id="userInput" placeholder="Bir komut girin..."
+        onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">GÖNDER</button>
+        <button onclick="startVoice()">🎙 MİKROFON</button>
+    </div>
+
+    <p class="status">● SYSTEM ONLINE</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
