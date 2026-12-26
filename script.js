@@ -81,7 +81,21 @@ function sendMessage() {
     else if (command.includes("youtube")) {
         reply("YouTube açılıyor efendim.");
         window.open("https://www.youtube.com", "_blank");
+    }else if (command.includes("internette ara")) {
+    const arama = original
+        .replace(/internette ara/i, "")
+        .trim();
+
+    if (arama) {
+        reply("İnternette arama yapılıyor efendim.");
+        window.open(
+            "https://www.google.com/search?q=" + encodeURIComponent(arama),
+            "_blank"
+        );
+    } else {
+        reply("Ne aramamı istersiniz efendim?");
     }
+}
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     }
