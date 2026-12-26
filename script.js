@@ -1,3 +1,4 @@
+
 const messages = document.getElementById("messages");
 const input = document.getElementById("userInput");
 const core = document.getElementById("jarvisCore");
@@ -20,6 +21,10 @@ function addMessage(sender, text) {
 }
 
 function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = "tr-TR";
     speech.rate = 0.92;
@@ -33,7 +38,6 @@ function speak(text) {
 
     if (voice) speech.voice = voice;
 
-    speechSynthesis.cancel();
     setCore("speaking");
 
     speech.onend = () => setCore("");
@@ -49,9 +53,9 @@ function reply(text) {
 
 function sendMessage() {
     const original = input.value.trim();
-    const command = original.toLowerCase();
+    const command = original.toLocaleLowerCase("tr-TR");
 
-    if (!command) return;
+    if (!original) return;
 
     addMessage("Sen", original);
     input.value = "";
@@ -69,17 +73,17 @@ function sendMessage() {
     else if (command.includes("tarih")) {
         reply("Bugünün tarihi " +
             new Date().toLocaleDateString("tr-TR"));
+    }
     else if (command.includes("chatgpt")) {
-    reply("ChatGPT açılıyor efendim.");
-    window.open("https://chatgpt.com", "_blank");
-}
-    window.open("https://chatgpt.com", "_blank");
-    else if (command.includes("adın")) {
-        reply("Ben JARVIS. Kişisel dijital asistanınızım.");
+        reply("ChatGPT açılıyor efendim.");
+        window.open("https://chatgpt.com", "_blank");
     }
     else if (command.includes("youtube")) {
         reply("YouTube açılıyor efendim.");
         window.open("https://www.youtube.com", "_blank");
+    }
+    else if (command.includes("adın")) {
+        reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     }
     else {
         reply("Bu komutu henüz öğrenmedim efendim.");
@@ -92,7 +96,8 @@ function startVoice() {
         window.webkitSpeechRecognition;
 
     if (!Recognition) {
-        addMessage("JARVIS", "Tarayıcınız ses tanımayı desteklemiyor.");
+        addMessage("JARVIS",
+            "Tarayıcınız ses tanımayı desteklemiyor.");
         return;
     }
 
@@ -117,7 +122,8 @@ function startVoice() {
 
     recognition.onerror = function(event) {
         setCore("");
-        addMessage("JARVIS", "Ses tanıma hatası: " + event.error);
+        addMessage("JARVIS",
+            "Ses tanıma hatası: " + event.error);
     };
 
     recognition.onend = function() {
@@ -128,8 +134,9 @@ function startVoice() {
         recognition.start();
     } catch (error) {
         setCore("");
-        addMessage("JARVIS", "Mikrofon başlatılamadı: " + error.message);
+        addMessage("JARVIS",
+            "Mikrofon başlatılamadı: " + error.message);
     }
 }
 
-console.log("JARVIS sistemi başlatıldı.");
+console.log("JARVIS yeni sürüm başlatıldı.");
