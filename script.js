@@ -91,14 +91,20 @@ function sendMessage() {
         window.open(
             "https://www.google.com/search?q=" + encodeURIComponent(arama),
             "_blank"
-        );
+        );else if (command.includes("hava durumu")) {
+    reply("Hava durumu açılıyor efendim.");
+    window.open(
+        "https://www.google.com/search?q=Ankara+hava+durumu",
+        "_blank"
+    );
+}
     } else {
         reply("Ne aramamı istersiniz efendim?");
     }
 }
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel dijital asistanınızım.");
-    }
+    
     else {
         reply("Bu komutu henüz öğrenmedim efendim.");
     }
