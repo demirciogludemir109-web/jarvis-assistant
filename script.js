@@ -105,11 +105,8 @@ function setMode(mode) {
 
     document.getElementById("currentMode").textContent = mode;
 
-    if (mode === "Gece") {
-        document.body.style.filter = "brightness(0.7)";
-    } else {
-        document.body.style.filter = "none";
-    }
+    document.body.style.filter =
+        mode === "Gece" ? "brightness(0.7)" : "none";
 
     if (mode === "Sessiz") {
         speechSynthesis.cancel();
@@ -265,12 +262,17 @@ function calculate(original) {
 
 function sendMessage() {
     const original = input.value.trim();
-    const command = original.toLocaleLowerCase("tr-TR");
+    const command = original
+        .toLocaleLowerCase("tr-TR")
+        .replace(/[?!]/g, "")
+        .trim();
 
     if (!original) return;
 
     addMessage("Sen", original);
     input.value = "";
+
+    // SELAMLAMA VE TEMEL KOMUTLAR
 
     if (command.includes("merhaba")) {
         reply("Merhaba efendim. Bütün sistemler hazır.");
@@ -287,6 +289,9 @@ function sendMessage() {
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     }
+
+    // İNTERNET VE UYGULAMALAR
+
     else if (command.includes("chatgpt")) {
         reply("ChatGPT açılıyor efendim.");
         openWebsite("https://chatgpt.com");
@@ -314,12 +319,15 @@ function sendMessage() {
             "https://www.google.com/search?q=Ankara+hava+durumu"
         );
     }
-    else if (command.startsWith("görev ekle")) {
-        const task = original.replace(/görev ekle/i, "").trim();
 
-        if (task) {
+    // GÖREV EKLEME
+
+    else if (command.startsWith("görev ekle")) {
+        const taskName = original.replace(/görev ekle/i, "").trim();
+
+        if (taskName) {
             tasks.push({
-                name: task,
+                name: taskName,
                 completed: false
             });
 
@@ -329,6 +337,9 @@ function sendMessage() {
             reply("Eklemek istediğiniz görevi belirtin efendim.");
         }
     }
+
+    // GÖREVLERİ LİSTELEME
+
     else if (
         command.includes("görevlerim") ||
         command.includes("görevleri göster")
@@ -345,34 +356,57 @@ function sendMessage() {
             reply("Görev listeniz şu anda boş efendim.");
         }
     }
-    else if (/^\d+\s*\.?\s*görevi tamamla$/.test(command)) {
-        const number = parseInt(command.match(/\d+/)[0], 10);
-        const task = tasks[number - 1];
 
-        if (task) {
-            task.completed = true;
-            renderTasks();
-            reply(`${number}. görev tamamlandı efendim.`);
+    // GÖREV TAMAMLAMA
+
+    else if (command.includes("görevi tamamla")) {
+        const numberMatch = command.match(/\d+/);
+
+        if (!numberMatch) {
+            reply("Hangi görevi tamamlamamı istersiniz efendim?");
         } else {
-            reply("Bu numarada bir görev bulunamadı efendim.");
+            const number = parseInt(numberMatch[0], 10);
+
+            if (tasks[number - 1]) {
+                tasks[number - 1].completed = true;
+                renderTasks();
+                reply(`${number}. görev tamamlandı efendim.`);
+            } else {
+                reply("Bu numarada bir görev bulunamadı efendim.");
+            }
         }
     }
-    else if (/^\d+\s*\.?\s*görevi sil$/.test(command)) {
-        const number = parseInt(command.match(/\d+/)[0], 10);
 
-        if (tasks[number - 1]) {
-            tasks.splice(number - 1, 1);
-            renderTasks();
-            reply(`${number}. görev silindi efendim.`);
+    // GÖREV SİLME
+
+    else if (command.includes("görevi sil")) {
+        const numberMatch = command.match(/\d+/);
+
+        if (!numberMatch) {
+            reply("Hangi görevi silmemi istersiniz efendim?");
         } else {
-            reply("Bu numarada bir görev bulunamadı efendim.");
+            const number = parseInt(numberMatch[0], 10);
+
+            if (tasks[number - 1]) {
+                tasks.splice(number - 1, 1);
+                renderTasks();
+                reply(`${number}. görev silindi efendim.`);
+            } else {
+                reply("Bu numarada bir görev bulunamadı efendim.");
+            }
         }
     }
+
+    // TÜM GÖREVLERİ TEMİZLEME
+
     else if (command.includes("görevleri temizle")) {
         tasks = [];
         renderTasks();
         reply("Görev listeniz temizlendi efendim.");
     }
+
+    // HESAP MAKİNESİ
+
     else if (
         /çarp|çarpı|kere|bölü|artı|eksi|kaç|hesapla/.test(command)
     ) {
@@ -390,6 +424,9 @@ function sendMessage() {
             reply("İşlemi anlayamadım efendim.");
         }
     }
+
+    // TANINMAYAN KOMUT
+
     else {
         reply("Bu komutu henüz öğrenmedim efendim.");
     }
