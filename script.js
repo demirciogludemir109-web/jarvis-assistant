@@ -3,9 +3,30 @@ const messages = document.getElementById("messages");
 const input = document.getElementById("userInput");
 const core = document.getElementById("jarvisCore");
 
+let currentMode = "Normal";
+let tasks = [];
+let recognition = null;
+
 function setCore(state) {
     core.classList.remove("speaking", "listening");
     if (state) core.classList.add(state);
+
+    const status = document.getElementById("statusText");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    if (status) {
+        status.textContent =
+            state === "speaking" ? "KONUŞUYOR" :
+            state === "listening" ? "SİZİ DİNLİYORUM" :
+            "SİSTEMLER HAZIR";
+    }
+
+    if (voiceStatus) {
+        voiceStatus.textContent =
+            state === "speaking" ? "Konuşuyor" :
+            state === "listening" ? "Dinliyor" :
+            "Beklemede";
+    }
 }
 
 function addMessage(sender, text) {
@@ -21,6 +42,7 @@ function addMessage(sender, text) {
 }
 
 function speak(text) {
+    if (currentMode === "Sessiz") return;
     if (!("speechSynthesis" in window)) return;
 
     speechSynthesis.cancel();
@@ -39,6 +61,7 @@ function speak(text) {
     if (voice) speech.voice = voice;
 
     setCore("speaking");
+
     speech.onend = () => setCore("");
     speech.onerror = () => setCore("");
 
@@ -48,6 +71,73 @@ function speak(text) {
 function reply(text) {
     addMessage("JARVIS", text);
     speak(text);
+}
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString("tr-TR");
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("tr-TR");
+}
+
+function checkConnection() {
+    const connection = document.getElementById("connection");
+    const status = document.getElementById("systemStatus");
+
+    if (navigator.onLine) {
+        connection.textContent = "Bağlı";
+        status.textContent = "● SYSTEM ONLINE";
+    } else {
+        connection.textContent = "Çevrimdışı";
+        status.textContent = "● OFFLINE MODE";
+    }
+}
+
+function openWebsite(url) {
+    window.open(url, "_blank", "noopener");
+}
+
+function setMode(mode) {
+    currentMode = mode;
+
+    document.getElementById("currentMode").textContent = mode;
+
+    if (mode === "Gece") {
+        document.body.style.filter = "brightness(0.7)";
+    } else {
+        document.body.style.filter = "none";
+    }
+
+    if (mode === "Sessiz") {
+        speechSynthesis.cancel();
+        setCore("");
+    }
+
+    reply(
+        mode === "Sessiz" ? "Sessiz mod etkin." :
+        mode === "Odak" ? "Odak modu etkin." :
+        mode === "Gece" ? "Gece modu etkin." :
+        "Normal moda dönüldü."
+    );
+}
+
+function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    taskList.replaceChildren();
+
+    if (tasks.length === 0) {
+        taskList.textContent = "Henüz görev bulunmuyor.";
+        return;
+    }
+
+    tasks.forEach((task, index) => {
+        const item = document.createElement("div");
+        item.textContent = (index + 1) + ". " + task;
+        taskList.appendChild(item);
+    });
 }
 
 function calculate(original) {
@@ -71,42 +161,34 @@ function calculate(original) {
         .replace(/,/g, ".")
         .replace(/\s+/g, "");
 
-    if (!/^[0-9.+*/-]+$/.test(expression)) {
-        return null;
-    }
-
-    if (!/[+*/-]/.test(expression.slice(1))) {
-        return null;
-    }
+    if (!/^[0-9.+*/-]+$/.test(expression)) return null;
 
     const parts = expression.match(
         /(?:\d+(?:\.\d*)?|\.\d+)|[+\-*/]/g
     );
 
-    if (!parts || parts.join("") !== expression) {
-        return null;
-    }
+    if (!parts || parts.join("") !== expression) return null;
 
     let index = 0;
-
-    function number() {
-        const value = Number(parts[index++]);
-        if (!Number.isFinite(value)) {
-            throw new Error("Geçersiz sayı");
-        }
-        return value;
-    }
 
     function factor() {
         if (parts[index] === "-") {
             index++;
             return -factor();
         }
+
         if (parts[index] === "+") {
             index++;
             return factor();
         }
-        return number();
+
+        const value = Number(parts[index++]);
+
+        if (!Number.isFinite(value)) {
+            throw new Error("Geçersiz sayı");
+        }
+
+        return value;
     }
 
     function term() {
@@ -136,11 +218,9 @@ function calculate(original) {
             const operator = parts[index++];
             const next = term();
 
-            if (operator === "+") {
-                value += next;
-            } else {
-                value -= next;
-            }
+            value = operator === "+"
+                ? value + next
+                : value - next;
         }
 
         return value;
@@ -171,38 +251,36 @@ function sendMessage() {
     input.value = "";
 
     if (command.includes("merhaba")) {
-        reply("Merhaba efendim. Sistemlerim hazır.");
+        reply("Merhaba efendim. Bütün sistemler hazır.");
     }
     else if (command.includes("nasılsın")) {
-        reply("Gayet iyiyim efendim. Size hizmete hazırım.");
+        reply("Sistemlerim normal çalışıyor efendim.");
     }
     else if (command.includes("saat")) {
-        reply("Saat şu anda " +
-            new Date().toLocaleTimeString("tr-TR"));
+        reply("Saat şu anda " + new Date().toLocaleTimeString("tr-TR"));
     }
     else if (command.includes("tarih")) {
-        reply("Bugünün tarihi " +
-            new Date().toLocaleDateString("tr-TR"));
+        reply("Bugünün tarihi " + new Date().toLocaleDateString("tr-TR"));
+    }
+    else if (command.includes("adın")) {
+        reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     }
     else if (command.includes("chatgpt")) {
         reply("ChatGPT açılıyor efendim.");
-        window.open("https://chatgpt.com", "_blank");
+        openWebsite("https://chatgpt.com");
     }
     else if (command.includes("youtube")) {
         reply("YouTube açılıyor efendim.");
-        window.open("https://www.youtube.com", "_blank");
+        openWebsite("https://youtube.com");
     }
     else if (command.includes("internette ara")) {
-        const arama = original
-            .replace(/internette ara/i, "")
-            .trim();
+        const search = original.replace(/internette ara/i, "").trim();
 
-        if (arama) {
+        if (search) {
             reply("İnternette arama yapılıyor efendim.");
-            window.open(
+            openWebsite(
                 "https://www.google.com/search?q=" +
-                encodeURIComponent(arama),
-                "_blank"
+                encodeURIComponent(search)
             );
         } else {
             reply("Ne aramamı istersiniz efendim?");
@@ -210,10 +288,32 @@ function sendMessage() {
     }
     else if (command.includes("hava durumu")) {
         reply("Ankara hava durumu açılıyor efendim.");
-        window.open(
-            "https://www.google.com/search?q=Ankara+hava+durumu",
-            "_blank"
+        openWebsite(
+            "https://www.google.com/search?q=Ankara+hava+durumu"
         );
+    }
+    else if (command.startsWith("görev ekle")) {
+        const task = original.replace(/görev ekle/i, "").trim();
+
+        if (task) {
+            tasks.push(task);
+            renderTasks();
+            reply("Görev listenize eklendi efendim.");
+        } else {
+            reply("Eklemek istediğiniz görevi belirtin efendim.");
+        }
+    }
+    else if (command.includes("görevlerim")) {
+        if (tasks.length) {
+            reply("Toplam " + tasks.length + " göreviniz bulunuyor.");
+        } else {
+            reply("Görev listeniz şu anda boş efendim.");
+        }
+    }
+    else if (command.includes("görevleri temizle")) {
+        tasks = [];
+        renderTasks();
+        reply("Görev listeniz temizlendi efendim.");
     }
     else if (
         /çarp|çarpı|kere|bölü|artı|eksi|kaç|hesapla/.test(command)
@@ -221,17 +321,16 @@ function sendMessage() {
         const result = calculate(original);
 
         if (typeof result === "number") {
-            reply("İşlemin sonucu " +
+            reply(
+                "İşlemin sonucu " +
                 result.toLocaleString("tr-TR") +
-                " efendim.");
+                " efendim."
+            );
         } else if (typeof result === "string") {
             reply(result);
         } else {
-            reply("İşlemi anlayamadım efendim. Tekrar söyler misiniz?");
+            reply("İşlemi anlayamadım efendim.");
         }
-    }
-    else if (command.includes("adın")) {
-        reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     }
     else {
         reply("Bu komutu henüz öğrenmedim efendim.");
@@ -244,12 +343,11 @@ function startVoice() {
         window.webkitSpeechRecognition;
 
     if (!Recognition) {
-        addMessage("JARVIS",
-            "Tarayıcınız ses tanımayı desteklemiyor.");
+        reply("Tarayıcınız ses tanımayı desteklemiyor.");
         return;
     }
 
-    const recognition = new Recognition();
+    recognition = new Recognition();
 
     recognition.lang = "tr-TR";
     recognition.continuous = false;
@@ -258,33 +356,38 @@ function startVoice() {
 
     setCore("listening");
 
-    recognition.onstart = function() {
+    recognition.onstart = () => {
         addMessage("JARVIS", "Sizi dinliyorum efendim.");
     };
 
-    recognition.onresult = function(event) {
+    recognition.onresult = event => {
         input.value = event.results[0][0].transcript;
         setCore("");
         sendMessage();
     };
 
-    recognition.onerror = function(event) {
+    recognition.onerror = event => {
         setCore("");
-        addMessage("JARVIS",
-            "Ses tanıma hatası: " + event.error);
+        addMessage("JARVIS", "Ses tanıma hatası: " + event.error);
     };
 
-    recognition.onend = function() {
-        setCore("");
-    };
+    recognition.onend = () => setCore("");
 
     try {
         recognition.start();
     } catch (error) {
         setCore("");
-        addMessage("JARVIS",
-            "Mikrofon başlatılamadı: " + error.message);
+        addMessage("JARVIS", "Mikrofon başlatılamadı.");
     }
 }
 
-console.log("JARVIS gelişmiş sürüm başlatıldı.");
+updateClock();
+checkConnection();
+renderTasks();
+
+setInterval(updateClock, 1000);
+
+window.addEventListener("online", checkConnection);
+window.addEventListener("offline", checkConnection);
+
+console.log("JARVIS kontrol merkezi başlatıldı.");
