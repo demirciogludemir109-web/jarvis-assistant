@@ -135,7 +135,28 @@ function renderTasks() {
 
     tasks.forEach((task, index) => {
         const item = document.createElement("div");
-        item.textContent = (index + 1) + ". " + task;
+
+        const text = document.createElement("span");
+        text.textContent =
+            `${index + 1}. ${task.name} ${
+                task.completed ? "✅ Tamamlandı" : "⏳ Devam ediyor"
+            }`;
+
+        const completeButton = document.createElement("button");
+        completeButton.textContent = "Tamamla";
+        completeButton.onclick = () => {
+            tasks[index].completed = true;
+            renderTasks();
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Sil";
+        deleteButton.onclick = () => {
+            tasks.splice(index, 1);
+            renderTasks();
+        };
+
+        item.append(text, completeButton, deleteButton);
         taskList.appendChild(item);
     });
 }
@@ -157,10 +178,10 @@ function calculate(original) {
         .replace(/bölü/g, "/")
         .replace(/artı/g, "+")
         .replace(/eksi/g, "-")
-       .replace(/virgül/g, ".")
-.replace(/,/g, ".")
-.replace(/[?!]/g, "")
-.replace(/\s+/g, "");
+        .replace(/virgül/g, ".")
+        .replace(/,/g, ".")
+        .replace(/[?!]/g, "")
+        .replace(/\s+/g, "");
 
     if (!/^[0-9.+*/-]+$/.test(expression)) return null;
 
@@ -298,20 +319,53 @@ function sendMessage() {
 
         if (task) {
             tasks.push({
-    name: task,
-    completed: false
-});
+                name: task,
+                completed: false
+            });
+
             renderTasks();
             reply("Görev listenize eklendi efendim.");
         } else {
             reply("Eklemek istediğiniz görevi belirtin efendim.");
         }
     }
-    else if (command.includes("görevlerim")) {
+    else if (
+        command.includes("görevlerim") ||
+        command.includes("görevleri göster")
+    ) {
         if (tasks.length) {
-            reply("Toplam " + tasks.length + " göreviniz bulunuyor.");
+            const pending = tasks.filter(task => !task.completed).length;
+            const completed = tasks.filter(task => task.completed).length;
+
+            reply(
+                `Toplam ${tasks.length} göreviniz var. ` +
+                `${pending} görev devam ediyor, ${completed} görev tamamlandı.`
+            );
         } else {
             reply("Görev listeniz şu anda boş efendim.");
+        }
+    }
+    else if (/^\d+\s*\.?\s*görevi tamamla$/.test(command)) {
+        const number = parseInt(command.match(/\d+/)[0], 10);
+        const task = tasks[number - 1];
+
+        if (task) {
+            task.completed = true;
+            renderTasks();
+            reply(`${number}. görev tamamlandı efendim.`);
+        } else {
+            reply("Bu numarada bir görev bulunamadı efendim.");
+        }
+    }
+    else if (/^\d+\s*\.?\s*görevi sil$/.test(command)) {
+        const number = parseInt(command.match(/\d+/)[0], 10);
+
+        if (tasks[number - 1]) {
+            tasks.splice(number - 1, 1);
+            renderTasks();
+            reply(`${number}. görev silindi efendim.`);
+        } else {
+            reply("Bu numarada bir görev bulunamadı efendim.");
         }
     }
     else if (command.includes("görevleri temizle")) {
@@ -384,42 +438,7 @@ function startVoice() {
         addMessage("JARVIS", "Mikrofon başlatılamadı.");
     }
 }
-function renderTasks() {
-    const taskList = document.getElementById("taskList");
-    taskList.replaceChildren();
 
-    if (tasks.length === 0) {
-        taskList.textContent = "Henüz görev bulunmuyor.";
-        return;
-    }
-
-    tasks.forEach((task, index) => {
-        const item = document.createElement("div");
-
-        const text = document.createElement("span");
-        text.textContent =
-            `${index + 1}. ${task.name} ${
-                task.completed ? "✅ Tamamlandı" : "⏳ Devam ediyor"
-            }`;
-
-        const completeButton = document.createElement("button");
-        completeButton.textContent = "Tamamla";
-        completeButton.onclick = () => {
-            tasks[index].completed = true;
-            renderTasks();
-        };
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Sil";
-        deleteButton.onclick = () => {
-            tasks.splice(index, 1);
-            renderTasks();
-        };
-
-        item.append(text, completeButton, deleteButton);
-        taskList.appendChild(item);
-    });
-}
 updateClock();
 checkConnection();
 renderTasks();
