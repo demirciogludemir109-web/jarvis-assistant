@@ -1,34 +1,136 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JARVIS AI</title>
+    <title>J.A.R.V.I.S.</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>J.A.R.V.I.S</h1>
-    <p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
 
-    <div class="core" id="jarvisCore">
-        <div class="core-inner"></div>
+    <div class="dashboard">
+
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                J.A.R.V.I.S.
+            </div>
+
+            <div class="system-status">
+                <span>● SYSTEM ONLINE</span>
+                <span id="clock">00:00:00</span>
+                <span id="date"></span>
+            </div>
+        </header>
+
+        <main class="main-layout">
+
+            <aside class="panel left-panel">
+                <h2>SİSTEM BİLGİLERİ</h2>
+                <div class="info-item">
+                    <span>Bağlantı</span>
+                    <strong id="connection">Kontrol ediliyor</strong>
+                </div>
+                <div class="info-item">
+                    <span>JARVIS</span>
+                    <strong>Çevrimiçi</strong>
+                </div>
+                <div class="info-item">
+                    <span>Ses Sistemi</span>
+                    <strong>Hazır</strong>
+                </div>
+
+                <h2>GÜNLÜK GÖREVLER</h2>
+                <div id="taskList">
+                    Henüz görev bulunmuyor.
+                </div>
+            </aside>
+
+            <section class="center-panel">
+
+                <div class="core-wrapper">
+                    <div class="core-ring ring-one"></div>
+                    <div class="core-ring ring-two"></div>
+                    <div class="core-ring ring-three"></div>
+
+                    <div id="jarvisCore" class="jarvis-core">
+                        <span>J</span>
+                    </div>
+                </div>
+
+                <h1>J.A.R.V.I.S.</h1>
+                <p id="statusText">SİSTEMLER HAZIR</p>
+
+                <div class="voice-controls">
+                    <button onclick="startVoice()">
+                        🎙 SESLİ KOMUT
+                    </button>
+                </div>
+
+            </section>
+
+            <aside class="panel right-panel">
+                <h2>HIZLI ERİŞİM</h2>
+
+                <button onclick="window.open('https://chatgpt.com','_blank')">
+                    ChatGPT
+                </button>
+
+                <button onclick="window.open('https://youtube.com','_blank')">
+                    YouTube
+                </button>
+
+                <button onclick="window.open('https://www.google.com','_blank')">
+                    Google
+                </button>
+
+                <h2>LGS AKADEMİ</h2>
+                <div class="info-item">
+                    <span>Hedef</span>
+                    <strong>457 Puan</strong>
+                </div>
+                <div class="info-item">
+                    <span>Günlük Soru</span>
+                    <strong>180</strong>
+                </div>
+                <div class="info-item">
+                    <span>Öncelikli Ders</span>
+                    <strong>Matematik / Fen</strong>
+                </div>
+            </aside>
+
+        </main>
+
+        <section class="chat-panel">
+            <h2>JARVIS İLE İLETİŞİM</h2>
+
+            <div id="messages" class="messages">
+                <p><b>JARVIS:</b> İyi akşamlar efendim. JARVIS çevrimiçi. Bütün sistemler normal çalışıyor.</p>
+            </div>
+
+            <div class="chat-input">
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="JARVIS'e bir komut verin..."
+                    onkeydown="if(event.key === 'Enter') sendMessage()"
+                >
+
+                <button onclick="sendMessage()">
+                    GÖNDER
+                </button>
+            </div>
+        </section>
+
+        <footer>
+            J.A.R.V.I.S. PERSONAL ASSISTANT
+            <span>ALL SYSTEMS OPERATIONAL</span>
+        </footer>
+
     </div>
 
-    <h2>İyi akşamlar, efendim.</h2>
-    <p>Size nasıl yardımcı olabilirim?</p>
+    <script src="script.js"></script>
 
-    <div class="chat">
-        <div id="messages">JARVIS çevrimiçi. Sistem hazır.</div>
-        <input id="userInput" placeholder="Bir komut girin..."
-        onkeydown="if(event.key==='Enter') sendMessage()">
-        <button onclick="sendMessage()">GÖNDER</button>
-        <button onclick="startVoice()">🎙 MİKROFON</button>
-    </div>
-
-    <p class="status">● SYSTEM ONLINE</p>
-</div>
-
-<script src="script.js"></script>
 </body>
 </html>
