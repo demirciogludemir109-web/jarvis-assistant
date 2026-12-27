@@ -381,7 +381,42 @@ function startVoice() {
         addMessage("JARVIS", "Mikrofon başlatılamadı.");
     }
 }
+function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    taskList.replaceChildren();
 
+    if (tasks.length === 0) {
+        taskList.textContent = "Henüz görev bulunmuyor.";
+        return;
+    }
+
+    tasks.forEach((task, index) => {
+        const item = document.createElement("div");
+
+        const text = document.createElement("span");
+        text.textContent =
+            `${index + 1}. ${task.name} ${
+                task.completed ? "✅ Tamamlandı" : "⏳ Devam ediyor"
+            }`;
+
+        const completeButton = document.createElement("button");
+        completeButton.textContent = "Tamamla";
+        completeButton.onclick = () => {
+            tasks[index].completed = true;
+            renderTasks();
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Sil";
+        deleteButton.onclick = () => {
+            tasks.splice(index, 1);
+            renderTasks();
+        };
+
+        item.append(text, completeButton, deleteButton);
+        taskList.appendChild(item);
+    });
+}
 updateClock();
 checkConnection();
 renderTasks();
