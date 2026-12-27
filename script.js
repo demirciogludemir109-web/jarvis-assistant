@@ -297,7 +297,10 @@ function sendMessage() {
         const task = original.replace(/görev ekle/i, "").trim();
 
         if (task) {
-            tasks.push(task);
+            tasks.push({
+    name: task,
+    completed: false
+});
             renderTasks();
             reply("Görev listenize eklendi efendim.");
         } else {
