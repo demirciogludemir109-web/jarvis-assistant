@@ -157,9 +157,10 @@ function calculate(original) {
         .replace(/bölü/g, "/")
         .replace(/artı/g, "+")
         .replace(/eksi/g, "-")
-        .replace(/virgül/g, ".")
-        .replace(/,/g, ".")
-        .replace(/\s+/g, "");
+       .replace(/virgül/g, ".")
+.replace(/,/g, ".")
+.replace(/[?!]/g, "")
+.replace(/\s+/g, "");
 
     if (!/^[0-9.+*/-]+$/.test(expression)) return null;
 
