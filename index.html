@@ -4,23 +4,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S.</title>
+    <meta name="theme-color" content="#020812">
+    <title>J.A.R.V.I.S. - Personal Assistant</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
+<body>
     <div class="dashboard">
 
         <header class="topbar">
             <div class="brand">
                 <span class="brand-dot"></span>
-                J.A.R.V.I.S.
+                <span>J.A.R.V.I.S.</span>
             </div>
 
             <div class="system-status">
-                <span>● SYSTEM ONLINE</span>
+                <span id="systemStatus">● SYSTEM ONLINE</span>
                 <span id="clock">00:00:00</span>
-                <span id="date"></span>
+                <span id="date">00.00.0000</span>
             </div>
         </header>
 
@@ -28,22 +29,31 @@
 
             <aside class="panel left-panel">
                 <h2>SİSTEM BİLGİLERİ</h2>
+
                 <div class="info-item">
                     <span>Bağlantı</span>
                     <strong id="connection">Kontrol ediliyor</strong>
                 </div>
+
                 <div class="info-item">
-                    <span>JARVIS</span>
+                    <span>Asistan</span>
                     <strong>Çevrimiçi</strong>
                 </div>
+
                 <div class="info-item">
                     <span>Ses Sistemi</span>
-                    <strong>Hazır</strong>
+                    <strong id="voiceStatus">Beklemede</strong>
                 </div>
 
                 <h2>GÜNLÜK GÖREVLER</h2>
-                <div id="taskList">
+                <div id="taskList" class="task-list">
                     Henüz görev bulunmuyor.
+                </div>
+
+                <h2>HIZLI BİLGİ</h2>
+                <div class="info-item">
+                    <span>Çalışma modu</span>
+                    <strong id="currentMode">Normal</strong>
                 </div>
             </aside>
 
@@ -55,58 +65,95 @@
                     <div class="core-ring ring-three"></div>
 
                     <div id="jarvisCore" class="jarvis-core">
-                        <span>J</span>
+                        <div class="core-inner">
+                            <span>J</span>
+                        </div>
                     </div>
                 </div>
 
                 <h1>J.A.R.V.I.S.</h1>
+
                 <p id="statusText">SİSTEMLER HAZIR</p>
 
                 <div class="voice-controls">
-                    <button onclick="startVoice()">
+                    <button id="voiceButton" onclick="startVoice()">
                         🎙 SESLİ KOMUT
                     </button>
+                </div>
+
+                <div class="mode-controls">
+                    <button onclick="setMode('Normal')">NORMAL</button>
+                    <button onclick="setMode('Sessiz')">SESSİZ</button>
+                    <button onclick="setMode('Odak')">ODAK</button>
+                    <button onclick="setMode('Gece')">GECE</button>
                 </div>
 
             </section>
 
             <aside class="panel right-panel">
+
                 <h2>HIZLI ERİŞİM</h2>
 
-                <button onclick="window.open('https://chatgpt.com','_blank')">
-                    ChatGPT
+                <button onclick="openWebsite('https://chatgpt.com')">
+                    CHATGPT
                 </button>
 
-                <button onclick="window.open('https://youtube.com','_blank')">
-                    YouTube
+                <button onclick="openWebsite('https://youtube.com')">
+                    YOUTUBE
                 </button>
 
-                <button onclick="window.open('https://www.google.com','_blank')">
-                    Google
+                <button onclick="openWebsite('https://google.com')">
+                    GOOGLE
                 </button>
 
                 <h2>LGS AKADEMİ</h2>
+
                 <div class="info-item">
                     <span>Hedef</span>
                     <strong>457 Puan</strong>
                 </div>
+
                 <div class="info-item">
-                    <span>Günlük Soru</span>
+                    <span>Günlük soru hedefi</span>
                     <strong>180</strong>
                 </div>
+
                 <div class="info-item">
-                    <span>Öncelikli Ders</span>
+                    <span>Öncelikli dersler</span>
                     <strong>Matematik / Fen</strong>
                 </div>
+
+                <h2>SİSTEM MODÜLLERİ</h2>
+
+                <div class="module-status">
+                    <span>Komut sistemi</span>
+                    <strong>HAZIR</strong>
+                </div>
+
+                <div class="module-status">
+                    <span>Hesap makinesi</span>
+                    <strong>HAZIR</strong>
+                </div>
+
+                <div class="module-status">
+                    <span>Yapay zekâ</span>
+                    <strong>BAĞLANTI BEKLİYOR</strong>
+                </div>
+
             </aside>
 
         </main>
 
         <section class="chat-panel">
+
             <h2>JARVIS İLE İLETİŞİM</h2>
 
             <div id="messages" class="messages">
-                <p><b>JARVIS:</b> İyi akşamlar efendim. JARVIS çevrimiçi. Bütün sistemler normal çalışıyor.</p>
+                <p>
+                    <b>JARVIS:</b>
+                    İyi akşamlar efendim.
+                    Bütün sistemler kontrol ediliyor.
+                </p>
             </div>
 
             <div class="chat-input">
@@ -114,6 +161,7 @@
                     type="text"
                     id="userInput"
                     placeholder="JARVIS'e bir komut verin..."
+                    autocomplete="off"
                     onkeydown="if(event.key === 'Enter') sendMessage()"
                 >
 
@@ -121,6 +169,7 @@
                     GÖNDER
                 </button>
             </div>
+
         </section>
 
         <footer>
@@ -130,6 +179,7 @@
 
     </div>
 
+    <script src="ai.js"></script>
     <script src="script.js"></script>
 
 </body>
