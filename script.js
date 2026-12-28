@@ -5,6 +5,14 @@ const core = document.getElementById("jarvisCore");
 
 let currentMode = "Normal";
 let tasks = [];
+
+try {
+    tasks = JSON.parse(
+        localStorage.getItem("jarvisTasks") || "[]"
+    );
+} catch (error) {
+    tasks = [];
+}
 let recognition = null;
 
 function setCore(state) {
