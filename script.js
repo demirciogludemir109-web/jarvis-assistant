@@ -379,23 +379,46 @@ function sendMessage() {
 
     // GÖREV SİLME
 
-    else if (command.includes("görevi sil")) {
-        const numberMatch = command.match(/\d+/);
+   else if (command.includes("görevi sil")) {
+    let numberMatch = command.match(/\d+/);
 
-        if (!numberMatch) {
-            reply("Hangi görevi silmemi istersiniz efendim?");
-        } else {
-            const number = parseInt(numberMatch[0], 10);
+    if (!numberMatch) {
+        const words = {
+            "birinci": 1,
+            "ilk": 1,
+            "ikinci": 2,
+            "üçüncü": 3,
+            "dördüncü": 4,
+            "beşinci": 5,
+            "altıncı": 6,
+            "yedinci": 7,
+            "sekizinci": 8,
+            "dokuzuncu": 9,
+            "onuncu": 10
+        };
 
-            if (tasks[number - 1]) {
-                tasks.splice(number - 1, 1);
-                renderTasks();
-                reply(`${number}. görev silindi efendim.`);
-            } else {
-                reply("Bu numarada bir görev bulunamadı efendim.");
+        for (const word in words) {
+            if (command.includes(word)) {
+                numberMatch = [String(words[word])];
+                break;
             }
         }
     }
+
+    if (!numberMatch) {
+        reply("Hangi görevi silmemi istersiniz efendim?");
+    } else {
+        const number = parseInt(numberMatch[0], 10);
+
+        if (tasks[number - 1]) {
+            tasks.splice(number - 1, 1);
+            renderTasks();
+            reply(`${number}. görev silindi efendim.`);
+        } else {
+            reply("Bu numarada bir görev bulunamadı efendim.");
+        }
+    }
+}
 
     // TÜM GÖREVLERİ TEMİZLEME
 
