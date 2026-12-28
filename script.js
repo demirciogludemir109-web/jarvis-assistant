@@ -129,7 +129,12 @@ function setMode(mode) {
     );
 }
 
-function renderTasks() {
+function saveTasks() {
+    localStorage.setItem(
+        "jarvisTasks",
+        JSON.stringify(tasks)
+    );
+}
     const taskList = document.getElementById("taskList");
     taskList.replaceChildren();
 
