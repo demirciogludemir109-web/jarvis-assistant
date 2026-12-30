@@ -575,4 +575,4 @@ window.addEventListener("online", checkConnection);
 window.addEventListener("offline", checkConnection);
 
 console.log("JARVIS kontrol merkezi başlatıldı.");
-
+// JARVIS update
