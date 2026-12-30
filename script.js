@@ -4,19 +4,47 @@ const input = document.getElementById("userInput");
 const core = document.getElementById("jarvisCore");
 
 let currentMode = "Normal";
-let tasks = [];
-
-try {
-    tasks = JSON.parse(
-        localStorage.getItem("jarvisTasks") || "[]"
-    );
-} catch (error) {
-    tasks = [];
-}
 let recognition = null;
+
+// KALICI GÖREV HAFIZASI
+
+function loadTasks() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("jarvisTasks") || "[]"
+        );
+
+        return Array.isArray(saved)
+            ? saved.filter(task =>
+                task &&
+                typeof task.name === "string" &&
+                typeof task.completed === "boolean"
+            )
+            : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+let tasks = loadTasks();
+
+function saveTasks() {
+    try {
+        localStorage.setItem(
+            "jarvisTasks",
+            JSON.stringify(tasks)
+        );
+    } catch (error) {
+        console.error("Görevler kaydedilemedi:", error);
+        addMessage("JARVIS", "Görevler kaydedilemedi efendim.");
+    }
+}
+
+// ARAYÜZ VE DURUM
 
 function setCore(state) {
     core.classList.remove("speaking", "listening");
+
     if (state) core.classList.add(state);
 
     const status = document.getElementById("statusText");
@@ -81,6 +109,8 @@ function reply(text) {
     speak(text);
 }
 
+// SAAT VE TARİH
+
 function updateClock() {
     const now = new Date();
 
@@ -90,6 +120,8 @@ function updateClock() {
     document.getElementById("date").textContent =
         now.toLocaleDateString("tr-TR");
 }
+
+// İNTERNET DURUMU
 
 function checkConnection() {
     const connection = document.getElementById("connection");
@@ -107,6 +139,8 @@ function checkConnection() {
 function openWebsite(url) {
     window.open(url, "_blank", "noopener");
 }
+
+// MODLAR
 
 function setMode(mode) {
     currentMode = mode;
@@ -129,13 +163,12 @@ function setMode(mode) {
     );
 }
 
-function saveTasks() {
-    localStorage.setItem(
-        "jarvisTasks",
-        JSON.stringify(tasks)
-    );
-}
+// GÖREV SİSTEMİ
+
+function renderTasks() {
     const taskList = document.getElementById("taskList");
+
+    saveTasks();
     taskList.replaceChildren();
 
     if (tasks.length === 0) {
@@ -147,13 +180,15 @@ function saveTasks() {
         const item = document.createElement("div");
 
         const text = document.createElement("span");
+
         text.textContent =
             `${index + 1}. ${task.name} ${
                 task.completed ? "✅ Tamamlandı" : "⏳ Devam ediyor"
-            }`;
+            } `;
 
         const completeButton = document.createElement("button");
         completeButton.textContent = "Tamamla";
+
         completeButton.onclick = () => {
             tasks[index].completed = true;
             renderTasks();
@@ -161,6 +196,7 @@ function saveTasks() {
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Sil";
+
         deleteButton.onclick = () => {
             tasks.splice(index, 1);
             renderTasks();
@@ -170,6 +206,41 @@ function saveTasks() {
         taskList.appendChild(item);
     });
 }
+
+// GÖREV NUMARASI ANLAMA
+
+function getTaskNumber(command) {
+    const digit = command.match(/\d+/);
+
+    if (digit) {
+        return parseInt(digit[0], 10);
+    }
+
+    const words = {
+        "birinci": 1,
+        "ilk": 1,
+        "bir": 1,
+        "ikinci": 2,
+        "üçüncü": 3,
+        "dördüncü": 4,
+        "beşinci": 5,
+        "altıncı": 6,
+        "yedinci": 7,
+        "sekizinci": 8,
+        "dokuzuncu": 9,
+        "onuncu": 10
+    };
+
+    for (const word in words) {
+        if (command.includes(word)) {
+            return words[word];
+        }
+    }
+
+    return null;
+}
+
+// HESAP MAKİNESİ
 
 function calculate(original) {
     let expression = original.toLocaleLowerCase("tr-TR");
@@ -236,6 +307,7 @@ function calculate(original) {
                 if (next === 0) {
                     throw new Error("Sıfıra bölünemez");
                 }
+
                 value /= next;
             }
         }
@@ -273,8 +345,11 @@ function calculate(original) {
     }
 }
 
+// KOMUT MERKEZİ
+
 function sendMessage() {
     const original = input.value.trim();
+
     const command = original
         .toLocaleLowerCase("tr-TR")
         .replace(/[?!]/g, "")
@@ -285,39 +360,48 @@ function sendMessage() {
     addMessage("Sen", original);
     input.value = "";
 
-    // SELAMLAMA VE TEMEL KOMUTLAR
+    // TEMEL KOMUTLAR
 
     if (command.includes("merhaba")) {
         reply("Merhaba efendim. Bütün sistemler hazır.");
     }
+
     else if (command.includes("nasılsın")) {
         reply("Sistemlerim normal çalışıyor efendim.");
     }
+
     else if (command.includes("saat")) {
-        reply("Saat şu anda " + new Date().toLocaleTimeString("tr-TR"));
+        reply("Saat şu anda " +
+            new Date().toLocaleTimeString("tr-TR"));
     }
+
     else if (command.includes("tarih")) {
-        reply("Bugünün tarihi " + new Date().toLocaleDateString("tr-TR"));
+        reply("Bugünün tarihi " +
+            new Date().toLocaleDateString("tr-TR"));
     }
+
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     }
 
-    // İNTERNET VE UYGULAMALAR
+    // UYGULAMALAR
 
     else if (command.includes("chatgpt")) {
         reply("ChatGPT açılıyor efendim.");
         openWebsite("https://chatgpt.com");
     }
+
     else if (command.includes("youtube")) {
         reply("YouTube açılıyor efendim.");
         openWebsite("https://youtube.com");
     }
+
     else if (command.includes("internette ara")) {
         const search = original.replace(/internette ara/i, "").trim();
 
         if (search) {
             reply("İnternette arama yapılıyor efendim.");
+
             openWebsite(
                 "https://www.google.com/search?q=" +
                 encodeURIComponent(search)
@@ -326,14 +410,16 @@ function sendMessage() {
             reply("Ne aramamı istersiniz efendim?");
         }
     }
+
     else if (command.includes("hava durumu")) {
         reply("Ankara hava durumu açılıyor efendim.");
+
         openWebsite(
             "https://www.google.com/search?q=Ankara+hava+durumu"
         );
     }
 
-    // GÖREV EKLEME
+    // GÖREV EKLE
 
     else if (command.startsWith("görev ekle")) {
         const taskName = original.replace(/görev ekle/i, "").trim();
@@ -351,79 +437,45 @@ function sendMessage() {
         }
     }
 
-    // GÖREVLERİ LİSTELEME
+    // GÖREVLERİ GÖSTER
 
     else if (
         command.includes("görevlerim") ||
         command.includes("görevleri göster")
     ) {
-        if (tasks.length) {
-            const pending = tasks.filter(task => !task.completed).length;
-            const completed = tasks.filter(task => task.completed).length;
+        const pending = tasks.filter(task => !task.completed).length;
+        const completed = tasks.filter(task => task.completed).length;
 
-            reply(
-                `Toplam ${tasks.length} göreviniz var. ` +
-                `${pending} görev devam ediyor, ${completed} görev tamamlandı.`
-            );
-        } else {
-            reply("Görev listeniz şu anda boş efendim.");
-        }
+        reply(
+            `Toplam ${tasks.length} göreviniz var. ` +
+            `${pending} görev devam ediyor, ${completed} görev tamamlandı.`
+        );
     }
 
-    // GÖREV TAMAMLAMA
+    // GÖREV TAMAMLA
 
     else if (command.includes("görevi tamamla")) {
-        const numberMatch = command.match(/\d+/);
+        const number = getTaskNumber(command);
 
-        if (!numberMatch) {
+        if (number === null) {
             reply("Hangi görevi tamamlamamı istersiniz efendim?");
+        } else if (tasks[number - 1]) {
+            tasks[number - 1].completed = true;
+            renderTasks();
+            reply(`${number}. görev tamamlandı efendim.`);
         } else {
-            const number = parseInt(numberMatch[0], 10);
-
-            if (tasks[number - 1]) {
-                tasks[number - 1].completed = true;
-                renderTasks();
-                reply(`${number}. görev tamamlandı efendim.`);
-            } else {
-                reply("Bu numarada bir görev bulunamadı efendim.");
-            }
+            reply("Bu numarada bir görev bulunamadı efendim.");
         }
     }
 
-    // GÖREV SİLME
+    // GÖREV SİL
 
-   else if (command.includes("görevi sil")) {
-    let numberMatch = command.match(/\d+/);
+    else if (command.includes("görevi sil")) {
+        const number = getTaskNumber(command);
 
-    if (!numberMatch) {
-        const words = {
-            "birinci": 1,
-            "ilk": 1,
-            "ikinci": 2,
-            "üçüncü": 3,
-            "dördüncü": 4,
-            "beşinci": 5,
-            "altıncı": 6,
-            "yedinci": 7,
-            "sekizinci": 8,
-            "dokuzuncu": 9,
-            "onuncu": 10
-        };
-
-        for (const word in words) {
-            if (command.includes(word)) {
-                numberMatch = [String(words[word])];
-                break;
-            }
-        }
-    }
-
-    if (!numberMatch) {
-        reply("Hangi görevi silmemi istersiniz efendim?");
-    } else {
-        const number = parseInt(numberMatch[0], 10);
-
-        if (tasks[number - 1]) {
+        if (number === null) {
+            reply("Hangi görevi silmemi istersiniz efendim?");
+        } else if (tasks[number - 1]) {
             tasks.splice(number - 1, 1);
             renderTasks();
             reply(`${number}. görev silindi efendim.`);
@@ -431,9 +483,8 @@ function sendMessage() {
             reply("Bu numarada bir görev bulunamadı efendim.");
         }
     }
-}
 
-    // TÜM GÖREVLERİ TEMİZLEME
+    // GÖREVLERİ TEMİZLE
 
     else if (command.includes("görevleri temizle")) {
         tasks = [];
@@ -441,7 +492,7 @@ function sendMessage() {
         reply("Görev listeniz temizlendi efendim.");
     }
 
-    // HESAP MAKİNESİ
+    // HESAPLAMA
 
     else if (
         /çarp|çarpı|kere|bölü|artı|eksi|kaç|hesapla/.test(command)
@@ -461,12 +512,12 @@ function sendMessage() {
         }
     }
 
-    // TANINMAYAN KOMUT
-
     else {
         reply("Bu komutu henüz öğrenmedim efendim.");
     }
 }
+
+// SESLİ KOMUT
 
 function startVoice() {
     const Recognition =
@@ -511,6 +562,8 @@ function startVoice() {
         addMessage("JARVIS", "Mikrofon başlatılamadı.");
     }
 }
+
+// BAŞLANGIÇ
 
 updateClock();
 checkConnection();
