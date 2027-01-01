@@ -6,15 +6,19 @@ let currentMode = "Normal";
 let recognition = null;
 let tasks = loadTasks();
 
+// GÖREVLERİ YÜKLE
 function loadTasks() {
     try {
-        const data = JSON.parse(localStorage.getItem("jarvisTasks") || "[]");
+        const data = JSON.parse(
+            localStorage.getItem("jarvisTasks") || "[]"
+        );
         return Array.isArray(data) ? data : [];
     } catch {
         return [];
     }
 }
 
+// GÖREVLERİ KAYDET
 function saveTasks() {
     try {
         localStorage.setItem("jarvisTasks", JSON.stringify(tasks));
@@ -23,6 +27,7 @@ function saveTasks() {
     }
 }
 
+// MESAJ EKLE
 function addMessage(sender, text) {
     const p = document.createElement("p");
     const b = document.createElement("b");
@@ -35,6 +40,7 @@ function addMessage(sender, text) {
     messages.scrollTop = messages.scrollHeight;
 }
 
+// SESLİ CEVAP
 function speak(text) {
     if (!("speechSynthesis" in window)) return;
     if (currentMode === "Sessiz") return;
@@ -64,6 +70,7 @@ function setCore(state) {
     if (!core) return;
 
     core.classList.remove("speaking", "listening");
+
     if (state) core.classList.add(state);
 }
 
@@ -72,6 +79,7 @@ function reply(text) {
     speak(text);
 }
 
+// SAAT VE TARİH
 function updateClock() {
     const now = new Date();
 
@@ -97,21 +105,26 @@ function updateConnection() {
     }
 }
 
+// MOD SİSTEMİ
 function setMode(mode) {
     currentMode = mode;
 
     const element = document.getElementById("currentMode");
+
     if (element) element.textContent = mode;
 
     reply(mode + " modu etkinleştirildi efendim.");
 }
 
+// WEB SİTESİ AÇ
 function openWebsite(url) {
     window.open(url, "_blank", "noopener,noreferrer");
 }
 
+// GÖREVLERİ EKRANA YAZ
 function renderTasks() {
     const list = document.getElementById("taskList");
+
     if (!list) return;
 
     list.replaceChildren();
@@ -136,7 +149,9 @@ function renderTasks() {
         });
 
         const label = document.createElement("span");
+
         label.textContent = " " + (index + 1) + ". " + task.name;
+
         label.style.textDecoration = task.completed
             ? "line-through"
             : "none";
@@ -146,8 +161,10 @@ function renderTasks() {
     });
 }
 
+// GÖREV NUMARASI BUL
 function getTaskNumber(command) {
     const match = command.match(/\b\d+\b/);
+
     if (match) return Number(match[0]);
 
     const words = {
@@ -170,13 +187,15 @@ function getTaskNumber(command) {
     };
 
     for (const word in words) {
-        if (command.includes(word)) return words[word];
+        if (command.includes(word)) {
+            return words[word];
+        }
     }
 
     return null;
 }
 
-// MATEMATİK HESAPLAMA
+// MATEMATİK HESAPLAYICI
 function calculate(expression) {
     const cleaned = expression
         .replace(/,/g, ".")
@@ -193,74 +212,76 @@ function calculate(expression) {
         )();
 
         return Number.isFinite(result) ? result : null;
+
     } catch {
         return null;
     }
 }
 
-// TÜRKÇE İŞLEM KOMUTLARINI ANLAMA
+// TÜRKÇE MATEMATİK KOMUTLARINI ALGILA
 function getMathExpression(raw) {
     let text = raw.toLocaleLowerCase("tr-TR").trim();
 
     text = text
-        .replace(/[?=]/g, " ")
-        .replace(/\b(hesapla|kaç eder|sonuç kaç|işlemin sonucu)\b/g, " ")
-        .replace(/\s+/g, " ")
+        .replace(/,/g, ".")
+        .replace(/çarpma işlemi nedir/g, "")
+        .replace(/çarpı/g, "*")
+        .replace(/çarp/g, "*")
+        .replace(/kere/g, "*")
+        .replace(/katı/g, "*")
+        .replace(/bölme/g, "/")
+        .replace(/bölü/g, "/")
+        .replace(/böl/g, "/")
+        .replace(/toplama/g, "+")
+        .replace(/topla/g, "+")
+        .replace(/artı/g, "+")
+        .replace(/çıkarma/g, "-")
+        .replace(/çıkar/g, "-")
+        .replace(/eksi/g, "-")
+        .replace(/hesapla/g, "")
+        .replace(/kaç eder/g, "")
+        .replace(/sonuç kaç/g, "")
+        .replace(/işlem/g, "")
+        .replace(/[?=]/g, "")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
         .trim();
 
-    let match = text.match(
-        /(-?\d+(?:[.,]\d+)?)\s*(?:ile|ve)\s*(-?\d+(?:[.,]\d+)?)\s*(?:'?[ıiuü]?\s*)?(çarp|çarparak|topla|ekle|çıkar|böl)/
-    );
-
-    if (match) {
-        const a = match[1].replace(",", ".");
-        const b = match[2].replace(",", ".");
-        const op = match[3];
-
-        const symbol = op.startsWith("çarp") ? "*" :
-            (op === "topla" || op === "ekle") ? "+" :
-            op === "çıkar" ? "-" : "/";
-
-        return a + symbol + b;
-    }
-
-    text = text
-        .replace(/\bçarpı\b/g, "*")
-        .replace(/\bkere\b/g, "*")
-        .replace(/\bkatı\b/g, "*")
-        .replace(/\bbölü\b/g, "/")
-        .replace(/\bartı\b/g, "+")
-        .replace(/\btopla\b/g, "+")
-        .replace(/\beksi\b/g, "-")
-        .replace(/\bçıkar\b/g, "-");
-
-    text = text.replace(/[×x]/g, "*").replace(/÷/g, "/");
-    text = text.replace(/^işlem\s*/i, "").trim();
-
-    return /^[0-9+\-*/().,%\s]+$/.test(text) ? text : null;
+    return /^[0-9+\-*/().%\s]+$/.test(text)
+        ? text
+        : null;
 }
 
+// MATEMATİK İŞLEMLERİ
 function handleMath(raw, command) {
+
+    // ÇARPMA KONUSUNU AÇIKLA
     if (
         command.includes("çarpma işlemi") ||
         command.includes("çarpma nedir") ||
         command.includes("çarpma işlemini anlat")
     ) {
         reply(
-            "Çarpma, aynı sayıyı birden fazla kez toplamanın kısa yoludur efendim. Örneğin 4 çarpı 3, 4 sayısının 3 kez toplanmasıdır: 4 artı 4 artı 4 eşittir 12."
+            "Çarpma, aynı sayıyı birden fazla kez toplamanın kısa yoludur efendim. Örneğin 4 çarpı 3, 4 artı 4 artı 4 demektir. Sonuç 12'dir."
         );
+
         return true;
     }
 
     const expression = getMathExpression(raw);
+
     if (!expression) return false;
+
+    // SIFIRA BÖLME KONTROLÜ
+    if (/\/\s*0(?:\.0*)?$/.test(expression)) {
+        reply("Bir sayı sıfıra bölünemez efendim.");
+        return true;
+    }
 
     const result = calculate(expression);
 
     if (result === null) {
-        reply("Bu işlemi hesaplayamadım efendim. Sayıları ve işlem işaretini kontrol eder misiniz?");
-    } else if (/\/\s*0(?:\.0*)?$/.test(expression)) {
-        reply("Bir sayı sıfıra bölünemez efendim.");
+        reply("Bu işlemi hesaplayamadım efendim.");
     } else {
         reply("Sonuç: " + result);
     }
@@ -268,9 +289,10 @@ function handleMath(raw, command) {
     return true;
 }
 
-// ANA KOMUT SİSTEMİ
+// ANA MESAJ SİSTEMİ
 function sendMessage() {
     const raw = input.value.trim();
+
     if (!raw) return;
 
     addMessage("SEN", raw);
@@ -278,6 +300,7 @@ function sendMessage() {
 
     const command = raw.toLocaleLowerCase("tr-TR").trim();
 
+    // SELAMLAMA
     if (
         command.includes("merhaba") ||
         command.includes("selam")
@@ -285,25 +308,35 @@ function sendMessage() {
         reply("Merhaba efendim. Size nasıl yardımcı olabilirim?");
     }
 
+    // NASILSIN
     else if (command.includes("nasılsın")) {
         reply("Teşekkür ederim efendim. Bütün sistemler çalışır durumda.");
     }
 
+    // ADIN
     else if (command.includes("adın")) {
         reply("Ben JARVIS. Kişisel yapay zekâ asistanınızım.");
     }
 
+    // SAAT
     else if (command.includes("saat")) {
-        reply("Saat şu anda " +
-            new Date().toLocaleTimeString("tr-TR") + " efendim.");
+        reply(
+            "Saat şu anda " +
+            new Date().toLocaleTimeString("tr-TR") +
+            " efendim."
+        );
     }
 
+    // TARİH
     else if (command.includes("tarih")) {
-        reply("Bugünün tarihi " +
-            new Date().toLocaleDateString("tr-TR") + " efendim.");
+        reply(
+            "Bugünün tarihi " +
+            new Date().toLocaleDateString("tr-TR") +
+            " efendim."
+        );
     }
 
-    // GÖREV EKLEME
+    // GÖREV EKLE
     else if (command.startsWith("görev ekle")) {
         const name = raw.substring("görev ekle".length).trim();
 
@@ -312,14 +345,18 @@ function sendMessage() {
             return;
         }
 
-        tasks.push({ name, completed: false });
+        tasks.push({
+            name: name,
+            completed: false
+        });
+
         saveTasks();
         renderTasks();
 
         reply("Görev listenize eklendi efendim.");
     }
 
-    // GÖREVLERİ GÖSTERME
+    // GÖREVLERİ GÖSTER
     else if (
         command.includes("görevleri göster") ||
         command.includes("görevlerimi göster") ||
@@ -337,7 +374,7 @@ function sendMessage() {
         }
     }
 
-    // GÖREV SİLME
+    // GÖREV SİL
     else if (
         command.includes("görevi sil") ||
         command.includes("görev sil")
@@ -362,7 +399,7 @@ function sendMessage() {
         reply(deleted.name + " görevi silindi efendim.");
     }
 
-    // GÖREV TAMAMLAMA
+    // GÖREV TAMAMLA
     else if (
         command.includes("görevi tamamla") ||
         command.includes("görev tamamla")
@@ -375,26 +412,32 @@ function sendMessage() {
         }
 
         tasks[number - 1].completed = true;
+
         saveTasks();
         renderTasks();
 
         reply("Görev tamamlandı efendim.");
     }
 
-    // DÖRT İŞLEM
+    // MATEMATİK
     else if (
         command.startsWith("hesapla") ||
         command.includes("çarpma") ||
         command.includes("çarpı") ||
+        command.includes("çarp") ||
         command.includes("bölme") ||
         command.includes("bölü") ||
         command.includes("toplama") ||
+        command.includes("artı") ||
         command.includes("çıkarma") ||
+        command.includes("eksi") ||
         /\d+\s*[+\-*/×÷x]\s*\d+/.test(command) ||
-        /\d+\s*(?:kere|katı|artı|eksi)\s*\d+/.test(command)
+        /\d+\s*(kere|katı)\s*\d+/.test(command)
     ) {
         if (!handleMath(raw, command)) {
-            reply("İşlemi anlayamadım efendim. Örneğin 25 çarpı 8 veya 100 bölü 4 diyebilirsiniz.");
+            reply(
+                "İşlemi anlayamadım efendim. Örneğin 25 çarpı 8 veya 100 bölü 4 diyebilirsiniz."
+            );
         }
     }
 
@@ -428,12 +471,18 @@ function sendMessage() {
 
     // HAVA DURUMU
     else if (command.includes("hava durumu")) {
-        openWebsite("https://www.google.com/search?q=Ankara+hava+durumu");
+        openWebsite(
+            "https://www.google.com/search?q=Ankara+hava+durumu"
+        );
+
         reply("Ankara hava durumu açılıyor efendim.");
     }
 
+    // BİLİNMEYEN KOMUT
     else {
-        reply("Bu komutu henüz öğrenmedim efendim. Yapay zekâ bağlantısı bekleniyor.");
+        reply(
+            "Bu komutu henüz öğrenmedim efendim. Yapay zekâ bağlantısı bekleniyor."
+        );
     }
 }
 
@@ -449,6 +498,7 @@ function startVoice() {
     }
 
     recognition = new SpeechRecognition();
+
     recognition.lang = "tr-TR";
     recognition.continuous = false;
     recognition.interimResults = false;
@@ -457,6 +507,7 @@ function startVoice() {
         setCore("listening");
 
         const status = document.getElementById("voiceStatus");
+
         if (status) status.textContent = "DİNLİYOR";
     };
 
@@ -469,6 +520,7 @@ function startVoice() {
         setCore("");
 
         const status = document.getElementById("voiceStatus");
+
         if (status) status.textContent = "BEKLEMEDE";
     };
 
@@ -476,6 +528,7 @@ function startVoice() {
         setCore("");
 
         const status = document.getElementById("voiceStatus");
+
         if (status) status.textContent = "BEKLEMEDE";
     };
 
@@ -494,17 +547,21 @@ window.openWebsite = openWebsite;
 
 // BAŞLANGIÇ
 updateClock();
+
 setInterval(updateClock, 1000);
 
 updateConnection();
+
 window.addEventListener("online", updateConnection);
 window.addEventListener("offline", updateConnection);
 
 renderTasks();
 
-// ENTER TUŞUYLA MESAJ GÖNDERME
+// ENTER İLE MESAJ GÖNDER
 if (input) {
     input.addEventListener("keydown", event => {
-        if (event.key === "Enter") sendMessage();
+        if (event.key === "Enter") {
+            sendMessage();
+        }
     });
 }
