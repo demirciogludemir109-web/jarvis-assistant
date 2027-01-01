@@ -5,182 +5,209 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#020812">
-    <title>J.A.R.V.I.S. - Personal Assistant</title>
+    <title>J.A.R.V.I.S. | Command Center</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class="dashboard">
 
-        <header class="topbar">
-            <div class="brand">
-                <span class="brand-dot"></span>
-                <span>J.A.R.V.I.S.</span>
+<div class="dashboard">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            J.A.R.V.I.S.
+            <small>PERSONAL INTELLIGENCE</small>
+        </div>
+
+        <div class="system-status">
+            <span id="systemStatus">● SYSTEM ONLINE</span>
+            <span id="clock">00:00:00</span>
+            <span id="date">00.00.0000</span>
+        </div>
+    </header>
+
+    <main class="main-layout">
+
+        <!-- SOL PANEL -->
+        <aside class="panel left-panel">
+
+            <h2>SYSTEM MONITOR</h2>
+
+            <div class="info-item">
+                <span>Internet</span>
+                <strong id="connection">Kontrol ediliyor</strong>
             </div>
 
-            <div class="system-status">
-                <span id="systemStatus">● SYSTEM ONLINE</span>
-                <span id="clock">00:00:00</span>
-                <span id="date">00.00.0000</span>
+            <div class="info-item">
+                <span>Assistant</span>
+                <strong>ONLINE</strong>
             </div>
-        </header>
 
-        <main class="main-layout">
+            <div class="info-item">
+                <span>Voice Engine</span>
+                <strong id="voiceStatus">STANDBY</strong>
+            </div>
 
-            <aside class="panel left-panel">
-                <h2>SİSTEM BİLGİLERİ</h2>
+            <div class="panel-line"></div>
 
-                <div class="info-item">
-                    <span>Bağlantı</span>
-                    <strong id="connection">Kontrol ediliyor</strong>
-                </div>
+            <h2>DAILY TASKS</h2>
+            <div id="taskList" class="task-list">
+                Henüz görev bulunmuyor.
+            </div>
 
-                <div class="info-item">
-                    <span>Asistan</span>
-                    <strong>Çevrimiçi</strong>
-                </div>
+            <div class="panel-line"></div>
 
-                <div class="info-item">
-                    <span>Ses Sistemi</span>
-                    <strong id="voiceStatus">Beklemede</strong>
-                </div>
+            <h2>OPERATION MODE</h2>
+            <strong id="currentMode">NORMAL</strong>
 
-                <h2>GÜNLÜK GÖREVLER</h2>
-                <div id="taskList" class="task-list">
-                    Henüz görev bulunmuyor.
-                </div>
+        </aside>
 
-                <h2>HIZLI BİLGİ</h2>
-                <div class="info-item">
-                    <span>Çalışma modu</span>
-                    <strong id="currentMode">Normal</strong>
-                </div>
-            </aside>
+        <!-- MERKEZ PANEL -->
+        <section class="center-panel">
 
-            <section class="center-panel">
+            <div class="core-wrapper">
 
-                <div class="core-wrapper">
-                    <div class="core-ring ring-one"></div>
-                    <div class="core-ring ring-two"></div>
-                    <div class="core-ring ring-three"></div>
+                <div class="core-orbit orbit-one"></div>
+                <div class="core-orbit orbit-two"></div>
+                <div class="core-orbit orbit-three"></div>
 
-                    <div id="jarvisCore" class="jarvis-core">
-                        <div class="core-inner">
-                            <span>J</span>
-                        </div>
+                <div class="core-ring ring-one"></div>
+                <div class="core-ring ring-two"></div>
+                <div class="core-ring ring-three"></div>
+
+                <div id="jarvisCore" class="jarvis-core">
+                    <div class="core-inner">
+                        <span>J</span>
                     </div>
                 </div>
 
-                <h1>J.A.R.V.I.S.</h1>
-
-                <p id="statusText">SİSTEMLER HAZIR</p>
-
-                <div class="voice-controls">
-                    <button id="voiceButton" onclick="startVoice()">
-                        🎙 SESLİ KOMUT
-                    </button>
-                </div>
-
-                <div class="mode-controls">
-                    <button onclick="setMode('Normal')">NORMAL</button>
-                    <button onclick="setMode('Sessiz')">SESSİZ</button>
-                    <button onclick="setMode('Odak')">ODAK</button>
-                    <button onclick="setMode('Gece')">GECE</button>
-                </div>
-
-            </section>
-
-            <aside class="panel right-panel">
-
-                <h2>HIZLI ERİŞİM</h2>
-
-                <button onclick="openWebsite('https://chatgpt.com')">
-                    CHATGPT
-                </button>
-
-                <button onclick="openWebsite('https://youtube.com')">
-                    YOUTUBE
-                </button>
-
-                <button onclick="openWebsite('https://google.com')">
-                    GOOGLE
-                </button>
-
-                <h2>LGS AKADEMİ</h2>
-
-                <div class="info-item">
-                    <span>Hedef</span>
-                    <strong>457 Puan</strong>
-                </div>
-
-                <div class="info-item">
-                    <span>Günlük soru hedefi</span>
-                    <strong>180</strong>
-                </div>
-
-                <div class="info-item">
-                    <span>Öncelikli dersler</span>
-                    <strong>Matematik / Fen</strong>
-                </div>
-
-                <h2>SİSTEM MODÜLLERİ</h2>
-
-                <div class="module-status">
-                    <span>Komut sistemi</span>
-                    <strong>HAZIR</strong>
-                </div>
-
-                <div class="module-status">
-                    <span>Hesap makinesi</span>
-                    <strong>HAZIR</strong>
-                </div>
-
-                <div class="module-status">
-                    <span>Yapay zekâ</span>
-                    <strong>BAĞLANTI BEKLİYOR</strong>
-                </div>
-
-            </aside>
-
-        </main>
-
-        <section class="chat-panel">
-
-            <h2>JARVIS İLE İLETİŞİM</h2>
-
-            <div id="messages" class="messages">
-                <p>
-                    <b>JARVIS:</b>
-                    İyi akşamlar efendim.
-                    Bütün sistemler kontrol ediliyor.
-                </p>
+                <div class="core-label">ARTIFICIAL INTELLIGENCE</div>
             </div>
 
-            <div class="chat-input">
-                <input
-                    type="text"
-                    id="userInput"
-                    placeholder="JARVIS'e bir komut verin..."
-                    autocomplete="off"
-                    onkeydown="if(event.key === 'Enter') sendMessage()"
-                >
+            <h1>J.A.R.V.I.S.</h1>
 
-                <button onclick="sendMessage()">
-                    GÖNDER
-                </button>
+            <p id="statusText">ALL SYSTEMS READY</p>
+
+            <div class="voice-visualizer">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </div>
+
+            <button id="voiceButton" onclick="startVoice()">
+                🎙 ACTIVATE VOICE
+            </button>
+
+            <div class="mode-controls">
+                <button onclick="setMode('Normal')">NORMAL</button>
+                <button onclick="setMode('Sessiz')">SILENT</button>
+                <button onclick="setMode('Odak')">FOCUS</button>
+                <button onclick="setMode('Gece')">NIGHT</button>
             </div>
 
         </section>
 
-        <footer>
-            J.A.R.V.I.S. PERSONAL ASSISTANT
-            <span>ALL SYSTEMS OPERATIONAL</span>
-        </footer>
+        <!-- SAĞ PANEL -->
+        <aside class="panel right-panel">
 
-    </div>
+            <h2>QUICK ACCESS</h2>
 
-    <script src="ai.js"></script>
-    <script src="script.js"></script>
+            <button onclick="openWebsite('https://chatgpt.com')">
+                CHATGPT ↗
+            </button>
+
+            <button onclick="openWebsite('https://youtube.com')">
+                YOUTUBE ↗
+            </button>
+
+            <button onclick="openWebsite('https://google.com')">
+                GOOGLE ↗
+            </button>
+
+            <div class="panel-line"></div>
+
+            <h2>LGS ACADEMY</h2>
+
+            <div class="info-item">
+                <span>Target Score</span>
+                <strong>457</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Daily Question Goal</span>
+                <strong>180</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Priority</span>
+                <strong>Math / Science</strong>
+            </div>
+
+            <div class="panel-line"></div>
+
+            <h2>MODULE STATUS</h2>
+
+            <div class="module-status">
+                <span>Command Engine</span>
+                <strong>READY</strong>
+            </div>
+
+            <div class="module-status">
+                <span>Calculator</span>
+                <strong>READY</strong>
+            </div>
+
+            <div class="module-status">
+                <span>AI Connection</span>
+                <strong>STANDBY</strong>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- CHAT -->
+    <section class="chat-panel">
+
+        <div class="chat-heading">
+            <h2>COMMAND INTERFACE</h2>
+            <span>SECURE CONNECTION</span>
+        </div>
+
+        <div id="messages" class="messages">
+            <p>
+                <b>JARVIS:</b>
+                İyi akşamlar efendim. Sistemler hazır.
+            </p>
+        </div>
+
+        <div class="chat-input">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Komutunuzu girin..."
+                autocomplete="off"
+            >
+
+            <button onclick="sendMessage()">
+                SEND ↗
+            </button>
+
+        </div>
+
+    </section>
+
+    <footer>
+        J.A.R.V.I.S. COMMAND CENTER
+        <span>PERSONAL ASSISTANT SYSTEM</span>
+    </footer>
+
+</div>
+
+<script src="ai.js"></script>
+<script src="script.js"></script>
 
 </body>
 </html>
